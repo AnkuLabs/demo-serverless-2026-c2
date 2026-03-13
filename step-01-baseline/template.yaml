@@ -1,0 +1,59 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Step 01 - Baseline (JPA + Servlet) - El peor caso para cold starts
+
+Globals:
+  Function:
+    Runtime: java21
+    MemorySize: 512
+    Timeout: 30
+    Environment:
+      Variables:
+        JAVA_TOOL_OPTIONS: -XX:+TieredCompilation -XX:TieredStopAtLevel=1
+
+Resources:
+  ProductsApi:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: demo-step01-baseline
+      Handler: com.example.demo.StreamLambdaHandler::handleRequest
+      CodeUri: .
+      Description: Lambda usando AWS Serverless Java Container - peor caso para cold start
+      Events:
+        GetAll:
+          Type: Api
+          Properties:
+            Path: /products
+            Method: GET
+        GetById:
+          Type: Api
+          Properties:
+            Path: /products/{id}
+            Method: GET
+        Create:
+          Type: Api
+          Properties:
+            Path: /products
+            Method: POST
+        Delete:
+          Type: Api
+          Properties:
+            Path: /products/{id}
+            Method: DELETE
+      Tags:
+        Step: "01"
+        Optimization: "None"
+        Type: "ServletContainer"
+
+Outputs:
+  ApiUrl:
+    Description: API Gateway endpoint URL
+    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/products"
+    Export:
+      Name: !Sub "${AWS::StackName}-ApiUrl"
+
+  FunctionArn:
+    Description: Lambda Function ARN
+    Value: !GetAtt ProductsApi.Arn
+    Export:
+      Name: !Sub "${AWS::StackName}-FunctionArn"

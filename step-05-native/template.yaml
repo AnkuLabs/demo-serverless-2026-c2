@@ -1,0 +1,67 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Step 05 - Lambda con GraalVM Native Image - El estado del arte
+
+Globals:
+  Function:
+    # NATIVE: Custom runtime provided.al2023 para binarios nativos
+    Runtime: provided.al2023
+    MemorySize: 512
+    Timeout: 30
+    Environment:
+      Variables:
+        # Native images no necesitan JAVA_TOOL_OPTIONS
+        SPRING_CLOUD_FUNCTION_DEFINITION: handleRequest
+        MAIN_CLASS: com.example.demo.DemoApplication
+
+Resources:
+  ProductsApi:
+    Type: AWS::Serverless::Function
+    Metadata:
+      BuildMethod: makefile
+    Properties:
+      FunctionName: demo-step05-native
+      # NATIVE: El binario bootstrap es el handler
+      Handler: bootstrap
+      # NATIVE: El CodeUri apunta al directorio con el binario nativo
+      CodeUri: target/native-image/
+      Description: Lambda con GraalVM Native Image - máxima velocidad sin JVM
+      # Nota: SnapStart no se puede usar con custom runtimes
+      Events:
+        GetAll:
+          Type: Api
+          Properties:
+            Path: /products
+            Method: GET
+        GetById:
+          Type: Api
+          Properties:
+            Path: /products/{id}
+            Method: GET
+        Create:
+          Type: Api
+          Properties:
+            Path: /products
+            Method: POST
+        Delete:
+          Type: Api
+          Properties:
+            Path: /products/{id}
+            Method: DELETE
+      Tags:
+        Step: "05"
+        Optimization: "GraalVM-Native"
+        Type: "Native"
+
+Outputs:
+  ApiUrl:
+    Description: API Gateway endpoint URL
+    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/products"
+    Export:
+      Name: !Sub "${AWS::StackName}-ApiUrl"
+
+  FunctionArn:
+    Description: Lambda Function ARN
+    Value: !GetAtt ProductsApi.Arn
+    Export:
+      Name: !Sub "${AWS::StackName}-FunctionArn"

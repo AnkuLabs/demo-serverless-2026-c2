@@ -1,0 +1,61 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Step 02 - Lambda usando Spring Cloud Function (sin servidor HTTP)
+
+Globals:
+  Function:
+    Runtime: java21
+    MemorySize: 512
+    Timeout: 30
+    Environment:
+      Variables:
+        JAVA_TOOL_OPTIONS: -XX:+TieredCompilation -XX:TieredStopAtLevel=1
+        SPRING_CLOUD_FUNCTION_DEFINITION: handleRequest
+        MAIN_CLASS: com.example.demo.DemoApplication
+
+Resources:
+  ProductsApi:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: demo-step02-spring-cloud-function
+      Handler: org.springframework.cloud.function.adapter.aws.FunctionInvoker::handleRequest
+      CodeUri: .
+      Description: Lambda usando Spring Cloud Function - sin servidor HTTP
+      Events:
+        GetAll:
+          Type: Api
+          Properties:
+            Path: /products
+            Method: GET
+        GetById:
+          Type: Api
+          Properties:
+            Path: /products/{id}
+            Method: GET
+        Create:
+          Type: Api
+          Properties:
+            Path: /products
+            Method: POST
+        Delete:
+          Type: Api
+          Properties:
+            Path: /products/{id}
+            Method: DELETE
+      Tags:
+        Step: "02"
+        Optimization: "None"
+        Type: "SpringCloudFunction"
+
+Outputs:
+  ApiUrl:
+    Description: API Gateway endpoint URL
+    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/products"
+    Export:
+      Name: !Sub "${AWS::StackName}-ApiUrl"
+
+  FunctionArn:
+    Description: Lambda Function ARN
+    Value: !GetAtt ProductsApi.Arn
+    Export:
+      Name: !Sub "${AWS::StackName}-FunctionArn"

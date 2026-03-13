@@ -1,0 +1,18 @@
+{
+  "resources": {
+    "includes": [
+      {
+        "pattern": "application.yml"
+      },
+      {
+        "pattern": "application.properties"
+      },
+      {
+        "pattern": "META-INF/spring.factories"
+      },
+      {
+        "pattern": "META-INF/spring/.*"
+      }
+    ]
+  }
+}

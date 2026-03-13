@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: demo-products-api-native
+
+  main:
+    banner-mode: off
+
+  # NATIVE: Deshabilitar JMX (no necesario en Lambda)
+  jmx:
+    enabled: false
+
+  # NATIVE: Sin datasource - datos en memoria
+  # Para persistencia real, usar DynamoDB, S3, u otros servicios AWS
+
+server:
+  port: 8080

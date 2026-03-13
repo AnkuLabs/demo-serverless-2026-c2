@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: demo-products-api
+
+  main:
+    web-application-type: none
+    # OPTIMIZACION: Lazy initialization - beans se crean cuando se necesitan
+    lazy-initialization: true
+    # OPTIMIZACION: Deshabilitar banner
+    banner-mode: off
+
+  # OPTIMIZACION: Deshabilitar JMX (no necesario en Lambda)
+  jmx:
+    enabled: false
+
+# Nota: Este step usa DynamoDB via AWS SDK v2
+# Optimizaciones aplicadas:
+# - lazy-initialization: reduce tiempo de startup
+# - banner-mode off: elimina overhead de banner
+# - jmx.enabled false: elimina overhead de JMX
+# - spring-context-indexer: genera indice de componentes en compile-time

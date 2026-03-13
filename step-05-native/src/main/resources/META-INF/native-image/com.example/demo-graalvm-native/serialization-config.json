@@ -1,0 +1,27 @@
+{
+  "types": [
+    {
+      "name": "com.amazonaws.services.lambda.runtime.events.APIGatewayProxyRequestEvent"
+    },
+    {
+      "name": "com.amazonaws.services.lambda.runtime.events.APIGatewayProxyRequestEvent$ProxyRequestContext"
+    },
+    {
+      "name": "com.amazonaws.services.lambda.runtime.events.APIGatewayProxyRequestEvent$RequestIdentity"
+    },
+    {
+      "name": "com.amazonaws.services.lambda.runtime.events.APIGatewayProxyResponseEvent"
+    },
+    {
+      "name": "com.example.demo.model.Product"
+    },
+    {
+      "name": "java.util.LinkedHashMap"
+    },
+    {
+      "name": "java.util.ArrayList"
+    }
+  ],
+  "lambdaCapturingTypes": [],
+  "proxies": []
+}

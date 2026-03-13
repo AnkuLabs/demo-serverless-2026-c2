@@ -1,0 +1,96 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Step 03 - Lambda con DynamoDB (sin JPA/Hibernate) - El patron correcto
+  para serverless
+Globals:
+  Function:
+    Runtime: java21
+    MemorySize: 512
+    Timeout: 30
+    Environment:
+      Variables:
+        JAVA_TOOL_OPTIONS: -XX:+TieredCompilation -XX:TieredStopAtLevel=1
+        SPRING_CLOUD_FUNCTION_DEFINITION: handleRequest
+        MAIN_CLASS: com.example.demo.DemoApplication
+Resources:
+  ProductsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName:
+        Fn::Sub: products-${AWS::StackName}
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+      - AttributeName: id
+        AttributeType: S
+      KeySchema:
+      - AttributeName: id
+        KeyType: HASH
+    Metadata:
+      SamResourceId: ProductsTable
+  ProductsApi:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: demo-step03-dynamodb
+      Handler: org.springframework.cloud.function.adapter.aws.FunctionInvoker::handleRequest
+      CodeUri: s3://aws-sam-cli-managed-default-samclisourcebucket-j4ylqqc9lys2/2b5c3d2e75b7bd9fa5cd405e411c7242
+      Description: Lambda con DynamoDB - Demuestra el patron serverless correcto (sin
+        JPA)
+      Environment:
+        Variables:
+          PRODUCTS_TABLE:
+            Ref: ProductsTable
+      Policies:
+      - DynamoDBCrudPolicy:
+          TableName:
+            Ref: ProductsTable
+      Events:
+        GetAll:
+          Type: Api
+          Properties:
+            Path: /products
+            Method: GET
+        GetById:
+          Type: Api
+          Properties:
+            Path: /products/{id}
+            Method: GET
+        Create:
+          Type: Api
+          Properties:
+            Path: /products
+            Method: POST
+        Delete:
+          Type: Api
+          Properties:
+            Path: /products/{id}
+            Method: DELETE
+      Tags:
+        Step: '03'
+        Optimization: DynamoDB
+        Type: SpringCloudFunction
+    Metadata:
+      SamResourceId: ProductsApi
+Outputs:
+  ApiUrl:
+    Description: API Gateway endpoint URL
+    Value:
+      Fn::Sub: https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/products
+    Export:
+      Name:
+        Fn::Sub: ${AWS::StackName}-ApiUrl
+  FunctionArn:
+    Description: Lambda Function ARN
+    Value:
+      Fn::GetAtt:
+      - ProductsApi
+      - Arn
+    Export:
+      Name:
+        Fn::Sub: ${AWS::StackName}-FunctionArn
+  ProductsTableName:
+    Description: DynamoDB Table Name
+    Value:
+      Ref: ProductsTable
+    Export:
+      Name:
+        Fn::Sub: ${AWS::StackName}-ProductsTable

@@ -1,0 +1,10 @@
+spring:
+  application:
+    name: demo-products-api
+
+  main:
+    web-application-type: none
+
+# Nota: Este step usa DynamoDB via AWS SDK v2
+# No hay configuracion de JPA/Hibernate/H2
+# La tabla DynamoDB se crea via CloudFormation (template.yaml)

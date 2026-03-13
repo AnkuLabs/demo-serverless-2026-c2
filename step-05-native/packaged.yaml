@@ -1,0 +1,65 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Step 05 - Lambda con GraalVM Native Image - El estado del arte
+Globals:
+  Function:
+    Runtime: provided.al2023
+    MemorySize: 512
+    Timeout: 30
+    Environment:
+      Variables:
+        SPRING_CLOUD_FUNCTION_DEFINITION: handleRequest
+        MAIN_CLASS: com.example.demo.DemoApplication
+Resources:
+  ProductsApi:
+    Type: AWS::Serverless::Function
+    Metadata:
+      BuildMethod: makefile
+      SamResourceId: ProductsApi
+    Properties:
+      FunctionName: demo-step05-native
+      Handler: bootstrap
+      CodeUri: s3://aws-sam-cli-managed-default-samclisourcebucket-j4ylqqc9lys2/7bbf58b39516f8bd59a40c021c00494e
+      Description: "Lambda con GraalVM Native Image - m\xE1xima velocidad sin JVM"
+      Events:
+        GetAll:
+          Type: Api
+          Properties:
+            Path: /products
+            Method: GET
+        GetById:
+          Type: Api
+          Properties:
+            Path: /products/{id}
+            Method: GET
+        Create:
+          Type: Api
+          Properties:
+            Path: /products
+            Method: POST
+        Delete:
+          Type: Api
+          Properties:
+            Path: /products/{id}
+            Method: DELETE
+      Tags:
+        Step: '05'
+        Optimization: GraalVM-Native
+        Type: Native
+Outputs:
+  ApiUrl:
+    Description: API Gateway endpoint URL
+    Value:
+      Fn::Sub: https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/products
+    Export:
+      Name:
+        Fn::Sub: ${AWS::StackName}-ApiUrl
+  FunctionArn:
+    Description: Lambda Function ARN
+    Value:
+      Fn::GetAtt:
+      - ProductsApi
+      - Arn
+    Export:
+      Name:
+        Fn::Sub: ${AWS::StackName}-FunctionArn
